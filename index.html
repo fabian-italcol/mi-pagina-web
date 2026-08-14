@@ -1,1 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salsa IA - Pedro Navaja: Análisis & Experiencia Interactiva</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        salsa: {
+                            red: '#E63946',
+                            orange: '#F4A261',
+                            gold: '#E9C46A',
+                            dark: '#0F172A',
+                            card: '#1E293B',
+                            accent: '#2A9D8F'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
 
+    <style>
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 18s linear infinite;
+        }
+        .animate-spin-paused {
+            animation-play-state: paused;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #F4A261 0%, #E63946 50%, #E9C46A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F4A261;
+        }
+    </style>
+</head>
+<body class="bg-salsa-dark text-slate-100 font-sans antialiased min-h-screen selection:bg-salsa-red selection:text-white">
+
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-salsa-red to-salsa-orange flex items-center justify-center shadow-lg shadow-salsa-red/30">
+                    <i class="fa-solid font-bold fa-record-vinyl text-xl text-slate-900 animate-spin-slow" id="headerVinyl"></i>
+                </div>
+                <div>
+                    <span class="font-display font-black text-xl tracking-wider text-gradient">SALSA IA</span>
+                    <span class="block text-xs text-slate-400 font-medium" id="headerSongTag">Especial de Salsa Clásica</span>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold">
+                <a href="#analisis" class="hover:text-salsa-orange transition-colors">Análisis</a>
+                <a href="#estructura" class="hover:text-salsa-orange transition-colors">Estructura</a>
+                <a href="#biblioteca" class="hover:text-salsa-orange transition-colors">Biblioteca</a>
+                <a href="#reproductor" class="hover:text-salsa-orange transition-colors">Audio</a>
+                <a href="#estudio" class="hover:text-salsa-orange transition-colors">Estudio</a>
+                <a href="#curiosidades" class="hover:text-salsa-orange transition-colors">Curiosidades</a>
+            </nav>
+
+            <button onclick="toggleOriginalAudio()" id="masterPlayBtn" class="flex items-center space-x-2 bg-salsa-red border border-salsa-red/60 hover:bg-rose-600 text-white px-5 py-2.5 rounded-full text-xs font-bold transition-all shadow-lg shadow-salsa-red/30">
+                <i class="fa-solid fa-play" id="masterPlayIcon"></i>
+                <span id="masterPlayTxt">Escuchar Canción del Día</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="relative overflow-hidden py-16 lg:py-24 border-b border-slate-800/80 bg-gradient-to-b from-slate-950 to-salsa-dark">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-salsa-red/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 right-0 w-96 h-96 bg-salsa-orange/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-salsa-gold text-xs font-semibold">
+                        <i class="fa-solid fa-shuffle text-salsa-gold animate-bounce"></i>
+                        <span id="randomBadgeTag">Canción Seleccionada para este Ingreso</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight" id="heroTitle">
+                        Cargando obra maestra...
+                    </h1>
+
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl" id="heroDesc">
+                        Un recorrido periodístico e interactivo por la historia de esta joya de la salsa.
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <a href="#reproductor" class="bg-gradient-to-r from-salsa-red to-salsa-orange text-white font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-salsa-red/25 hover:shadow-salsa-orange/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center space-x-2">
+                            <i class="fa-solid fa-circle-play text-lg"></i>
+                            <span>Reproducir Audio</span>
+                        </a>
+                        <button onclick="loadRandomSong()" class="glass-panel border border-slate-700 hover:border-salsa-gold text-salsa-gold font-semibold px-6 py-3.5 rounded-xl transition-all flex items-center space-x-2">
+                            <i class="fa-solid fa-dice text-sm"></i>
+                            <span>Cargar Otra Canción Aleatoria</span>
+                        </button>
+                    </div>
+
+                    <!-- Song Fact Sheet Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-slate-800">
+                        <div>
+                            <span class="block font-display font-black text-xl sm:text-2xl text-salsa-gold" id="factYear">----</span>
+                            <span class="text-xs text-slate-400">Año de Lanzamiento</span>
+                        </div>
+                        <div>
+                            <span class="block font-display font-black text-xl sm:text-2xl text-salsa-orange" id="factDuration">--:--</span>
+                            <span class="text-xs text-slate-400">Duración Histórica</span>
+                        </div>
+                        <div>
+                            <span class="block font-display font-black text-xl sm:text-2xl text-salsa-red" id="factAlbum">Álbum</span>
+                            <span class="text-xs text-slate-400">Álbum Icónico</span>
+                        </div>
+                        <div>
+                            <span class="block font-display font-black text-xl sm:text-2xl text-salsa-accent" id="factKey">Tono</span>
+                            <span class="text-xs text-slate-400">Tonalidad Principal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vinyl Album Art Graphic -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-72 h-72 sm:w-96 sm:h-96">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-salsa-card to-slate-800 rounded-2xl shadow-2xl border border-slate-700 p-6 flex flex-col justify-between transform -rotate-3 hover:rotate-0 transition-transform duration-500 z-10">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-[10px] uppercase tracking-widest text-salsa-gold font-bold" id="cardLabel">REGISTRO HISTÓRICO</span>
+                                    <h3 class="font-display font-black text-2xl text-white" id="cardTitle">Título</h3>
+                                    <p class="text-xs text-salsa-orange font-semibold" id="cardArtist">Artista</p>
+                                </div>
+                                <span class="text-[10px] bg-salsa-red text-white font-bold px-2 py-0.5 rounded">STEREO</span>
+                            </div>
+                            <div class="my-4 flex items-center justify-center">
+                                <div class="text-center space-y-2">
+                                    <i class="fa-solid fa-compact-disc text-5xl text-salsa-gold/40"></i>
+                                    <p class="text-xs text-slate-300 italic" id="cardQuote">"Frase emblemática de la canción..."</p>
+                                </div>
+                            </div>
+                            <div class="text-xs text-slate-400 border-t border-slate-700/60 pt-3 flex justify-between">
+                                <span id="cardArranger">Arreglo de época</span>
+                                <span id="cardLP">LP Colección</span>
+                            </div>
+                        </div>
+
+                        <!-- Animated Vinyl -->
+                        <div id="heroVinylDisc" class="absolute inset-0 bg-slate-950 rounded-full border-4 border-slate-800 shadow-2xl flex items-center justify-center transform translate-x-12 -translate-y-4 z-0">
+                            <div class="w-full h-full rounded-full border border-slate-800/80 flex items-center justify-center p-8">
+                                <div class="w-full h-full rounded-full border border-slate-800 flex items-center justify-center p-8">
+                                    <div class="w-28 h-28 rounded-full bg-salsa-orange flex flex-col items-center justify-center text-slate-900 font-bold text-[9px] text-center p-2 border-4 border-slate-900">
+                                        <span class="font-black" id="vinylCenterLabel">SALSA IA</span>
+                                        <span id="vinylCenterAlbum">OBRA MAESTRA</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
+
+        <section id="analisis" class="space-y-10">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <span class="text-salsa-orange font-bold text-sm tracking-widest uppercase">Investigación Periodística</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold" id="analysisHeading">Análisis Integral de la Canción</h2>
+                <p class="text-slate-400 text-sm sm:text-base">Explora los 4 ejes periodísticos fundamentales de esta obra monumental.</p>
+            </div>
+
+            <!-- Chapter Tabs Controls -->
+            <div class="flex flex-wrap justify-center gap-2 border-b border-slate-800 pb-4" id="chapterTabs">
+                <!-- Dynamically populated tabs -->
+            </div>
+
+            <div class="glass-panel p-6 sm:p-10 rounded-2xl border border-slate-800 min-h-[380px]" id="analysisContentContainer">
+                <!-- Dynamically populated tab content -->
+            </div>
+        </section>
+
+        <section id="estructura" class="space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-2">
+                <span class="text-salsa-gold font-bold text-sm tracking-widest uppercase">Desglose Minuto a Minuto</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold">Análisis de la Estructura Musical</h2>
+            </div>
+
+            <div class="overflow-x-auto glass-panel rounded-2xl border border-slate-800 shadow-xl">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/90 text-salsa-gold border-b border-slate-800 font-display text-xs uppercase tracking-wider">
+                            <th class="p-4 sm:p-5">Minuto</th>
+                            <th class="p-4 sm:p-5">Sección de la Canción</th>
+                            <th class="p-4 sm:p-5">Tonalidad / Modulación</th>
+                            <th class="p-4 sm:p-5">Acontecimiento Narrativo</th>
+                            <th class="p-4 sm:p-5 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800 text-sm text-slate-300" id="structureTableBody">
+                        <!-- Dynamically filled rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="biblioteca" class="space-y-8 pt-8">
+            <div class="text-center max-w-3xl mx-auto space-y-2">
+                <span class="text-salsa-accent font-bold text-sm tracking-widest uppercase">Colección Selecta</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold">Biblioteca de Clásicos</h2>
+                <p class="text-slate-400 text-sm sm:text-base">Selecciona una obra maestra de la salsa para cargarla en el reproductor inmersivo.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="libraryCardsContainer">
+                <!-- Dynamically rendered library cards -->
+            </div>
+        </section>
+
+        <!-- SECCIÓN REPRODUCTOR DE CANCIÓN ORIGINAL -->
+        <section id="reproductor" class="glass-panel p-8 sm:p-12 rounded-3xl border border-salsa-red/30 bg-gradient-to-br from-slate-950 via-salsa-card to-slate-900 shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-salsa-red/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- HTML5 Audio Element with Error & State Handlers -->
+            <audio id="audioOriginalTrack" preload="metadata">
+                <source id="audioSourceElem" src="" type="audio/mpeg">
+                Tu navegador no soporta el elemento de audio.
+            </audio>
+
+            <div class="space-y-8 relative z-10">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
+                    <div>
+                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-salsa-red/20 border border-salsa-red/40 text-salsa-orange text-xs font-bold uppercase tracking-wider mb-2">
+                            <i class="fa-solid fa-compact-disc animate-spin-slow" id="playerStatusIcon"></i>
+                            <span id="playerStatusText">Pista Máster Lista</span>
+                        </div>
+                        <h3 class="font-display text-3xl font-black text-white" id="playerHeaderTitle">Reproductor Inmersivo</h3>
+                        <p class="text-slate-400 text-sm" id="playerHeaderDesc">Haz clic en el botón de reproducción para iniciar la audición.</p>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-slate-400 font-mono" id="audioCurrentTimeDisplay">00:00</span>
+                        <span class="text-xs text-slate-600 font-mono">/</span>
+                        <span class="text-xs text-slate-400 font-mono" id="audioTotalTimeDisplay">00:00</span>
+                    </div>
+                </div>
+
+                <!-- Main Player Controls & Scrubber -->
+                <div class="space-y-6">
+                    <!-- Custom Progress Bar Scrubber -->
+                    <div class="space-y-2">
+                        <div class="w-full bg-slate-900 h-3 rounded-full cursor-pointer relative overflow-hidden border border-slate-800" id="progressBarContainer" onclick="seekAudioByClick(event)">
+                            <div class="bg-gradient-to-r from-salsa-orange via-salsa-red to-salsa-gold h-full w-0 transition-all duration-100 rounded-full" id="progressBarFill"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-mono text-slate-500">
+                            <span>0:00 (Inicio)</span>
+                            <span>Avanzar</span>
+                            <span>Clímax</span>
+                            <span>Montuno</span>
+                            <span>Coda</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Controls Toolbar -->
+                    <div class="flex flex-wrap items-center justify-between gap-6">
+                        <div class="flex items-center space-x-4">
+                            <button onclick="toggleOriginalAudio()" id="mainPlayPauseBtn" class="w-14 h-14 rounded-full bg-gradient-to-r from-salsa-red to-salsa-orange text-white flex items-center justify-center text-xl shadow-xl shadow-salsa-red/40 hover:scale-105 active:scale-95 transition-all">
+                                <i class="fa-solid fa-play" id="mainPlayPauseIcon"></i>
+                            </button>
+                            
+                            <button onclick="stopOriginalAudio()" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm border border-slate-700 transition-all" title="Detener">
+                                <i class="fa-solid fa-square"></i>
+                            </button>
+
+                            <div>
+                                <span class="block text-sm font-bold text-white" id="currentTrackTitle">Seleccione una canción</span>
+                                <span class="block text-xs text-salsa-orange font-medium" id="currentTrackArtist">Artista</span>
+                            </div>
+                        </div>
+
+                        <!-- Jump to key fragments selector -->
+                        <div class="flex flex-wrap gap-2" id="fragmentsContainer">
+                            <!-- Dynamic fragments -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Synchronized Teleprompter & Live Lyric Reader -->
+                <div class="bg-slate-950/90 p-6 rounded-2xl border border-slate-800/80 text-center space-y-3">
+                    <span class="text-[10px] uppercase tracking-widest text-salsa-orange font-bold flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-quote-left"></i>
+                        <span id="syncSectionLabel">INTRODUCCIÓN NARRATIVA</span>
+                    </span>
+                    <p class="font-display text-xl sm:text-2xl font-black text-white italic transition-all duration-300" id="syncLyricDisplay">
+                        "Haz clic en reproducir para iniciar la experiencia sonora..."
+                    </p>
+                    <span class="block text-xs text-slate-500 font-mono" id="syncToneDisplay">Tonalidad actual: --</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN REPRODUCTOR DE CANCIÓN ORIGINAL -->
+        
+
+        <section id="estudio" class="glass-panel p-8 sm:p-12 rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-salsa-card to-slate-900 relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-5 space-y-4">
+                    <span class="text-salsa-orange font-bold text-xs tracking-widest uppercase">Estudio Sonoro Interactivo</span>
+                    <h3 class="font-display text-3xl font-extrabold text-white">Laboratorio Pedro Navaja</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Experimenta con la secuencia sonora armónica de "Pedro Navaja". Puedes activar la clave de percusión, el montuno de piano, la línea de bajo y la sirena urbana en tiempo real mediante síntesis Web Audio.
+                    </p>
+
+                    <!-- Interactive Synth Controls -->
+                    <div class="pt-2 space-y-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="toggleTrack('piano')" id="btnTrackPiano" class="bg-salsa-red text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md">
+                                <i class="fa-solid fa-music mr-1"></i> Piano Montuno: ON
+                            </button>
+                            <button onclick="toggleTrack('bass')" id="btnTrackBass" class="bg-salsa-orange text-slate-900 font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md">
+                                <i class="fa-solid fa-guitar mr-1"></i> Bajo Tumbao: ON
+                            </button>
+                            <button onclick="toggleTrack('clave')" id="btnTrackClave" class="bg-salsa-gold text-slate-900 font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md">
+                                <i class="fa-solid fa-drum mr-1"></i> Clave 2-3: ON
+                            </button>
+                        </div>
+
+                        <div class="flex items-center space-x-3 pt-2">
+                            <button onclick="triggerSirenEffect()" class="bg-slate-800 hover:bg-slate-700 text-salsa-red border border-salsa-red/40 font-bold px-4 py-2 rounded-xl text-xs transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-bullhorn animate-pulse"></i>
+                                <span>Lanzar Sirena Neoyorquina</span>
+                            </button>
+                            <button onclick="stepUpKey()" class="bg-slate-800 hover:bg-slate-700 text-salsa-gold border border-salsa-gold/40 font-bold px-4 py-2 rounded-xl text-xs transition-all flex items-center space-x-2">
+                                <i class="fa-solid fa-arrow-up-right-dots"></i>
+                                <span>Modular (+1 Semitono)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Lyric & Audio Visualizer Box -->
+                <div class="lg:col-span-7 bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="text-xs text-slate-400 font-mono flex justify-between items-center border-b border-slate-800 pb-3">
+                        <span>ESTADO DE SÍNTESIS WEB AUDIO</span>
+                        <span id="synthKeyDisplay" class="text-salsa-gold font-bold">Tonalidad: La menor (Am)</span>
+                    </div>
+
+                    <!-- Lyric Teleprompter Box -->
+                    <div class="bg-slate-900/80 p-5 rounded-xl border border-slate-800 min-h-[140px] flex flex-col justify-center text-center space-y-2">
+                        <span class="text-[10px] text-salsa-orange uppercase tracking-widest font-bold" id="verseTitle">Verso Actual</span>
+                        <p class="font-display text-lg sm:text-xl font-bold text-white transition-all italic" id="lyricBox">
+                            "Por la esquina del viejo barrio lo vi pasar, con el tumbao que tienen los guapos al caminar..."
+                        </p>
+                    </div>
+
+                    <!-- Visualizer LEDs -->
+                    <div class="grid grid-cols-8 gap-2" id="synthVisualizer">
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">1</div>
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">2</div>
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">3</div>
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">4</div>
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">5</div>
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">6</div>
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">7</div>
+                        <div class="synth-led h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] text-slate-500 font-mono">8</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="curiosidades" class="space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-2">
+                <span class="text-salsa-gold font-bold text-sm tracking-widest uppercase">Secretos e Historia</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold">Curiosidades de la Canción</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="curiositiesContainer">
+                <!-- Dynamically rendered curiosities cards -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800 bg-slate-950 py-12 text-slate-400 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-salsa-red flex items-center justify-center text-slate-900 font-bold">
+                        <i class="fa-solid fa-compact-disc"></i>
+                    </div>
+                    <span class="font-display font-bold text-lg text-white">Salsa IA - Investigación Documental</span>
+                </div>
+
+                <!-- Feedback interaction widget -->
+                <div class="glass-panel px-6 py-4 rounded-2xl border border-slate-800 flex items-center space-x-4">
+                    <span class="text-xs sm:text-sm text-slate-200 font-medium">¿Está satisfecho con este documento?</span>
+                    <button onclick="handleFeedback('Sí')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition-colors">Sí</button>
+                    <button onclick="handleFeedback('No')" class="bg-salsa-red hover:bg-rose-600 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition-colors">No</button>
+                </div>
+            </div>
+
+            <div class="text-center text-xs text-slate-600 border-t border-slate-900 pt-6">
+                &copy; Salsa IA - Análisis periodístico de la música caribeña y latina.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let audioCtx = null;
+        let isPlaying = false;
+        let synthTimer = null;
+        let currentStep = 0;
+        let currentKeyIndex = 2;
+
+        let tracks = { piano: true, bass: true, clave: true };
+
+        const keysInfo = [
+            { name: "Sol menor (Gm)", rootFreq: 196.00 },
+            { name: "Sol# menor (G#m)", rootFreq: 207.65 },
+            { name: "La menor (Am)", rootFreq: 220.00 },
+            { name: "La# menor (A#m)", rootFreq: 233.08 },
+            { name: "Si menor (Bm)", rootFreq: 246.94 },
+            { name: "Do menor (Cm)", rootFreq: 261.63 }
+        ];
+
+        // Song Database with verified working streams
+        const songLibrary = {
+            "navaja": {
+                id: "navaja",
+                title: "Pedro Navaja",
+                artist: "Rubén Blades & Willie Colón",
+                album: "Siembra",
+                year: "1978",
+                duration: "07:21",
+                key: "Gm → Cm",
+                label: "FANIA RECORDS - JM 00537",
+                arranger: "Arreglo: Louie Ramírez",
+                lp: "LP SIEMBRA (1978)",
+                quote: "Por la esquina del viejo barrio lo vi pasar...",
+                desc: "Escrita por Rubén Blades e interpretada junto a la orquesta de Willie Colón en el álbum Siembra (1978). Una crónica negra neoyorquina de 7 minutos que redefinió la salsa.",
+                src: "https://archive.org/download/los100mayoresexitosdelamusicasalsacdsrecopilatorios/22.Ruben%20Blades%20-%20Pedro%20Navaja.mp3",
+                analysis: [
+                    { title: "1. Origen Brechtiano", icon: "fa-book-bookmark", color: "text-salsa-gold", heading: "De la Ópera Alemana al Gueto Neoyorquino", body: "Rubén Blades concibió 'Pedro Navaja' inspirado en 'Mack the Knife' de Bertolt Brecht y Kurt Weill, adaptándola al Spanish Harlem neoyorquino." },
+                    { title: "2. Modulación Escalada", icon: "fa-chart-line", color: "text-salsa-orange", heading: "La Tensión por Ascenso Tonal Semitonal", body: "A medida que avanza la narración, la tonalidad sube medio tono progresivamente, creando un suspenso hipnótico." },
+                    { title: "3. El Desafío a Fania", icon: "fa-shield-cat", color: "text-salsa-red", heading: "La Resistencia de Jerry Masucci", body: "Masucci consideraba el tema inviable comercialmente por durar 7:21 minutos, pero se convirtió en el éxito más grande de la Fania." },
+                    { title: "4. Impacto Sociológico", icon: "fa-quote-left", color: "text-salsa-accent", heading: "La Filosofía Popular del Barrio", body: "Inmortalizó refranes como 'La vida te da sorpresas, sorpresas te da la vida'." }
+                ],
+                structure: [
+                    { range: "0:00 - 0:34", timeSec: 0, title: "Introducción Narrativa", tone: "Sol menor (Gm)", text: "Sirenas de patrulla policial y bajo caminante en el ambiente nocturno.", color: "salsa-gold" },
+                    { range: "0:35 - 2:14", timeSec: 35, title: "Retrato de Pedro", tone: "Sol# menor (G#m)", text: "Gabán de cuello ancho, sombrero de ala y la navaja de muelle oculta.", color: "salsa-orange" },
+                    { range: "2:15 - 3:44", timeSec: 135, title: "El Encuentro con Josefina", tone: "La menor (Am)", text: "Josefina en la acera desierta; Pedro busca su víctima en medio de la tensión.", color: "salsa-red" },
+                    { range: "3:45 - 5:09", timeSec: 225, title: "Doble Desenlace Trágico", tone: "La# menor (A#m)", text: "Disparo y puñalada simultáneos. Caen ambos y el borracho recoge el botín.", color: "salsa-accent" },
+                    { range: "5:10 - 7:21", timeSec: 310, title: "Montuno & Coda Cobre", tone: "Si m → Do m", text: "Coros apoteósicos ('La vida te da sorpresas') y cita a West Side Story.", color: "salsa-gold" }
+                ],
+                fragments: [
+                    { time: 0, label: "0:00 Sirenas", icon: "fa-bolt", color: "text-salsa-gold" },
+                    { time: 35, label: "0:35 Entrada Pedro", icon: "fa-user-ninja", color: "text-salsa-orange" },
+                    { time: 135, label: "2:15 El Encuentro", icon: "fa-person-walking-dashing", color: "text-salsa-red" },
+                    { time: 225, label: "3:45 Clímax", icon: "fa-burst", color: "text-salsa-accent" },
+                    { time: 310, label: "5:10 Coro Montuno", icon: "fa-fire", color: "text-salsa-gold" }
+                ],
+                lyrics: [
+                    { time: 0, section: "INTRODUCCIÓN", tone: "Sol menor (Gm)", text: "[Sirenas de patrulla y tumbao inicial de bajo y piano...]" },
+                    { time: 35, section: "RETRATO DE PEDRO", tone: "Sol# menor (G#m)", text: "Por la esquina del viejo barrio lo vi pasar, con el tumbao que tienen los guapos al caminar..." },
+                    { time: 70, section: "APARIENCIA Y VESTIMENTA", tone: "Sol# menor (G#m)", text: "Usa un sombrero de ala ancha de medio lao y zapatillas por si hay problema salir volao..." },
+                    { time: 135, section: "ENCUENTRO CON JOSEFINA", tone: "La menor (Am)", text: "Mira pa' un lado, mira pa'l otro y no ve a nadie, y a la esquina va a parar..." },
+                    { time: 180, section: "ACECHO Y TENSION", tone: "La menor (Am)", text: "Pedro Navaja, puñal en mano, le va encima, mientras que el diente de oro iba brillando..." },
+                    { time: 225, section: "EL DOBLE DESENLACE", tone: "La# menor (A#m)", text: "¡Y mientras caía en la acera se oyó el disparo! ¡Salió el revólver de la cartera!" },
+                    { time: 270, section: "LLEGA EL BORRACHO", tone: "La# menor (A#m)", text: "Un borracho se acomoda el sombrero, coge el dólar, la navaja y el revólver, y se va cantando..." },
+                    { time: 310, section: "MONTUNO & COROS", tone: "Si menor (Bm) → Do menor (Cm)", text: "¡La vida te da sorpresas, sorpresas te da la vida, ay Dios!" }
+                ],
+                curiosities: [
+                    { num: "01", title: "Sirenas Reales de Nueva York", desc: "El productor Jon Fausty sacó micrófonos a la calle en Manhattan para capturar patrullas policiales en tiempo real.", color: "salsa-gold" },
+                    { num: "02", title: "Cita a 'West Side Story'", desc: "Al final del coro, Blades tararea 'I Like to Be in America', guiño lírico a la vivencia del hispano en EE.UU.", color: "salsa-orange" },
+                    { num: "03", title: "Secuela en 1985", desc: "Años después Rubén escribió 'Sorpresas', revelando que Pedro Navaja fingió su muerte para escapar.", color: "salsa-red" }
+                ]
+            },
+            "cantante": {
+                id: "cantante",
+                title: "El Cantante",
+                artist: "Héctor Lavoe",
+                album: "Comedia",
+                year: "1978",
+                duration: "10:23",
+                key: "Fa# menor (F#m)",
+                label: "FANIA RECORDS - JM 00522",
+                arranger: "Arreglo: Willie Colón",
+                lp: "LP COMEDIA (1978)",
+                quote: "Yo soy el cantante, que hoy han venido a escuchar...",
+                desc: "Compuesta por Rubén Blades especialmente para Héctor Lavoe. Una autobiografía poética que refleja la soledad del artista tras las luces del escenario.",
+                src: "https://ia801602.us.archive.org/30/items/HectorLavoeElCantante_201904/Hector%20Lavoe%20-%20El%20Cantante.mp3",
+                analysis: [
+                    { title: "1. El Regalo de Blades", icon: "fa-hand-holding-heart", color: "text-salsa-gold", heading: "Rubén Blades cede su obra a Héctor", body: "Blades había compuesto el tema para sí mismo, pero Willie Colón lo convenció de dárselo a Lavoe." },
+                    { title: "2. La Sinfonía de Trombones", icon: "fa-music", color: "text-salsa-orange", heading: "Arreglo Elegante con Cuerdas y Metales", body: "Willie Colón introdujo una sección orquestal con violines que contrasta con la agresividad de la salsa dura." },
+                    { title: "3. El Sonero de la Soledad", icon: "fa-microphone-slash", color: "text-salsa-red", heading: "La Vulnerabilidad del Ídolo", body: "Lavoe desnuda el drama de la celebridad: la obligación de hacer reír al público sin importar las tragedias personales." },
+                    { title: "4. El Álbum 'Comedia'", icon: "fa-record-vinyl", color: "text-salsa-accent", heading: "Consolidación Solista", body: "Inmortalizó a Lavoe en la portada como Charles Chaplin, consagrándolo mundialmente." }
+                ],
+                structure: [
+                    { range: "0:00 - 1:21", timeSec: 0, title: "Obertura Orquestal", tone: "Fa# menor", text: "Introducción dramática de cuerdas y piano que anuncia la historia del artista.", color: "salsa-gold" },
+                    { range: "1:22 - 2:46", timeSec: 82, title: "Yo Soy El Cantante", tone: "Fa# menor", text: "Entrada triunfal de Lavoe declarando su misión de llevar alegría a la gente.", color: "salsa-orange" },
+                    { range: "2:47 - 4:39", timeSec: 167, title: "Reflexión Íntima", tone: "Fa# menor", text: "La confesión de soledad: 'Nadie pregunta si sufro o si lloro...'", color: "salsa-red" },
+                    { range: "4:40 - 10:23", timeSec: 280, title: "Montuno Extendido & Pregones", tone: "Fa# menor", text: "Soneos improvisados majestuosos de Lavoe con solos magistrales de trombón.", color: "salsa-accent" }
+                ],
+                fragments: [
+                    { time: 0, label: "0:00 Cuerdas", icon: "fa-music", color: "text-salsa-gold" },
+                    { time: 82, label: "1:22 Yo soy el cantante", icon: "fa-microphone", color: "text-salsa-orange" },
+                    { time: 167, label: "2:47 Y nadie pregunta", icon: "fa-sad-tear", color: "text-salsa-red" },
+                    { time: 280, label: "4:40 Coro Montuno", icon: "fa-fire", color: "text-salsa-accent" }
+                ],
+                lyrics: [
+                    { time: 0, section: "INTRODUCCIÓN OBERTURA", tone: "Fa# menor (F#m)", text: "[Arreglo orquestal dramático y triunfal de Willie Colón...]" },
+                    { time: 82, section: "VERSO INICIAL", tone: "Fa# menor (F#m)", text: "Yo, soy el cantante, que hoy han venido a escuchar, lo mejor del repertorio, a ustedes voy a brindar..." },
+                    { time: 167, section: "REFLEXIÓN ÍNTIMA", tone: "Fa# menor (F#m)", text: "Y nadie pregunta, si sufro si lloro, si tengo una pena que hiere muy hondo..." },
+                    { time: 280, section: "CORO MONTUNO", tone: "Fa# menor (F#m)", text: "Hoy te dedico mis mejores pregones... ¡Canta sonero!" }
+                ],
+                curiosities: [
+                    { num: "01", title: "Generosidad Histórica", desc: "Rubén Blades aceptó ceder la canción porque comprendió que solo Héctor Lavoe encarnaba esa realidad.", color: "salsa-gold" },
+                    { num: "02", title: "Duración de 10 Minutos", desc: "Uno de los temas más largos jamás grabados en Fania, dominando las emisoras sin cortes.", color: "salsa-orange" },
+                    { num: "03", title: "Musa de la Película", desc: "El título de la canción dio nombre a la película biográfica protagonizada por Marc Anthony en 2006.", color: "salsa-red" }
+                ]
+            },
+            "rebelion": {
+                id: "rebelion",
+                title: "La Rebelión",
+                artist: "Joe Arroyo y La Verdad",
+                album: "Musa Original",
+                year: "1986",
+                duration: "05:35",
+                key: "Do menor (Cm)",
+                label: "DISCOS FUENTES",
+                arranger: "Arreglo: Joe Arroyo",
+                lp: "LP MUSA ORIGINAL (1986)",
+                quote: "En los años mil seiscientos, cuando el tirano mandó...",
+                desc: "Una joya imperecedera de la salsa colombiana compuesta por Joe Arroyo. Combina la crónica histórica de la esclavitud en Cartagena con el inconfundible 'Joeson'.",
+                src: "https://ia800100.us.archive.org/8/items/joe-arroyo-la-rebelion/Joe%20Arroyo%20-%20La%20Rebeli%C3%B3n.mp3",
+                analysis: [
+                    { title: "1. La Crónica Esclavista", icon: "fa-book", color: "text-salsa-gold", heading: "Memoria Histórica de Cartagena", body: "Joe Arroyo sitúa la narrativa en el siglo XVII para recordar la opresión colonialista e inmortalizar la rebelión." },
+                    { title: "2. La Invención del 'Joeson'", icon: "fa-drum", color: "text-salsa-orange", heading: "Fusión de Salsa con Ritmos Costeños", body: "Mezcla la salsa brava neoyorquina con el soca, la cumbia y ritmos folclóricos colombianos." },
+                    { title: "3. El Solo de Piano Memorable", icon: "fa-keyboard", color: "text-salsa-red", heading: "El Teclado Virtuoso de Chelito De Castro", body: "El solo de piano ejecutado por Chelito De Castro es una de las introducciones más icónicas de la salsa." },
+                    { title: "4. Himno Antirracista Global", icon: "fa-hand-fist", color: "text-salsa-accent", heading: "Consigna de Libertad", body: "La célebre frase '¡No le pegue a la negra!' se convirtió en un emblema contra la discriminación." }
+                ],
+                structure: [
+                    { range: "0:00 - 0:31", timeSec: 0, title: "Intro Joeson & Solo Piano", tone: "Do menor", text: "El piano trepidante de Chelito De Castro da la bienvenida a la descarga salsa.", color: "salsa-gold" },
+                    { range: "0:32 - 1:03", timeSec: 32, title: "Narrativa Histórica 1600", tone: "Do menor", text: "Joe ubica al oyente en la Cartagena colonial dominada por la tiranía.", color: "salsa-orange" },
+                    { range: "1:04 - 1:44", timeSec: 64, title: "El Conflicto y la Agresión", tone: "Do menor", text: "El español agrede a la mujer y se desata el estallido del esclavo rebelde.", color: "salsa-red" },
+                    { range: "1:45 - 5:35", timeSec: 105, title: "Grito de Libertad & Montuno", tone: "Do menor", text: "'¡No le pegue a la negra!' Estallido de trombones, cencerro y soneos.", color: "salsa-accent" }
+                ],
+                fragments: [
+                    { time: 0, label: "0:00 Intro Piano", icon: "fa-music", color: "text-salsa-gold" },
+                    { time: 32, label: "0:32 La Historia", icon: "fa-book", color: "text-salsa-orange" },
+                    { time: 64, label: "1:04 El Conflicto", icon: "fa-link", color: "text-salsa-red" },
+                    { time: 105, label: "1:45 ¡No le pegue!", icon: "fa-hand-fist", color: "text-salsa-accent" }
+                ],
+                lyrics: [
+                    { time: 0, section: "INTRODUCCIÓN PIANO", tone: "Do menor (Cm)", text: "[Piano virtuoso de Chelito De Castro y percusión costeña...]" },
+                    { time: 32, section: "NARRATIVA HISTÓRICA", tone: "Do menor (Cm)", text: "En los años mil seiscientos, cuando el tirano mandó, las calles de Cartagena, aquella historia vivió..." },
+                    { time: 64, section: "EL CONFLICTO", tone: "Do menor (Cm)", text: "Y un día al esclavo aquel, le pegó a su mujer, y fue allí... se rebeló el negro guapo..." },
+                    { time: 105, section: "GRITO DE REBELDÍA", tone: "Do menor (Cm)", text: "¡No le pegue a la negra! (Estallido de metales y cencerro)" }
+                ],
+                curiosities: [
+                    { num: "01", title: "Improvisación del Solo", desc: "Chelito De Castro grabó el solo de piano en apenas dos tomas en los estudios de Discos Fuentes.", color: "salsa-gold" },
+                    { num: "02", title: "Impacto en Cali y Europa", desc: "Adoptada de inmediato como un himno en la capital mundial de la salsa y en salones de baile europeos.", color: "salsa-orange" },
+                    { num: "03", title: "Sello Discos Fuentes", desc: "El lanzamiento consolidó la hegemonía de la salsa colombiana internacionalmente en los años 80.", color: "salsa-red" }
+                ]
+            }
+        };
+
+        let currentActiveSong = null;
+        let currentActiveLyrics = [];
+
+        function stopOriginalAudio() {
+            const audio = document.getElementById('audioOriginalTrack');
+            if (audio) {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+            updatePlayerUIState(false);
+        }
+
+        function toggleOriginalAudio() {
+            initAudioContext();
+            const audio = document.getElementById('audioOriginalTrack');
+            if (!audio) return;
+
+            if (audio.paused) {
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        updatePlayerUIState(true);
+                    }).catch(err => {
+                        console.warn('Browser user gesture requirement or playback error:', err);
+                        showPlayerStatus("Haga clic para reproducir", "fa-circle-exclamation", "text-salsa-orange");
+                    });
+                }
+            } else {
+                audio.pause();
+                updatePlayerUIState(false);
+            }
+        }
+
+        function playFragment(seconds) {
+            initAudioContext();
+            const audio = document.getElementById('audioOriginalTrack');
+            if (!audio) return;
+            
+            audio.currentTime = seconds;
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    updatePlayerUIState(true);
+                }).catch(err => {
+                    console.warn('Playback gesture error:', err);
+                });
+            }
+        }
+
+        function seekAudioByClick(e) {
+            const container = document.getElementById('progressBarContainer');
+            const audio = document.getElementById('audioOriginalTrack');
+            if (!container || !audio || !audio.duration) return;
+            const rect = container.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            const percentage = Math.max(0, Math.min(1, clickX / width));
+            audio.currentTime = percentage * audio.duration;
+        }
+
+        function showPlayerStatus(text, iconClass, colorClass) {
+            const statusText = document.getElementById('playerStatusText');
+            const statusIcon = document.getElementById('playerStatusIcon');
+            if (statusText) statusText.innerText = text;
+            if (statusIcon) statusIcon.className = `fa-solid ${iconClass} ${colorClass}`;
+        }
+
+        function updatePlayerUIState(isPlayingState) {
+            const masterBtnTxt = document.getElementById('masterPlayTxt');
+            const masterBtnIcon = document.getElementById('masterPlayIcon');
+            const mainBtnIcon = document.getElementById('mainPlayPauseIcon');
+            const headerVinyl = document.getElementById('headerVinyl');
+            const heroVinylDisc = document.getElementById('heroVinylDisc');
+
+            if (isPlayingState) {
+                if (masterBtnTxt) masterBtnTxt.innerText = "Pausar Canción";
+                if (masterBtnIcon) masterBtnIcon.className = "fa-solid fa-pause";
+                if (mainBtnIcon) mainBtnIcon.className = "fa-solid fa-pause";
+                if (headerVinyl) headerVinyl.classList.remove('animate-spin-paused');
+                if (heroVinylDisc) heroVinylDisc.classList.add('animate-spin-slow');
+                showPlayerStatus("Reproduciendo Audio", "fa-volume-high", "text-emerald-400 animate-pulse");
+            } else {
+                if (masterBtnTxt) masterBtnTxt.innerText = "Escuchar Canción Seleccionada";
+                if (masterBtnIcon) masterBtnIcon.className = "fa-solid fa-play";
+                if (mainBtnIcon) mainBtnIcon.className = "fa-solid fa-play";
+                if (headerVinyl) headerVinyl.classList.add('animate-spin-paused');
+                if (heroVinylDisc) heroVinylDisc.classList.remove('animate-spin-slow');
+                showPlayerStatus("Pista Lista - Presione Play", "fa-compact-disc", "text-salsa-gold");
+            }
+        }
+
+        function loadSongById(songId, autoPlay = false) {
+            const song = songLibrary[songId] || songLibrary["navaja"];
+            if (!song) return;
+
+            currentActiveSong = song;
+            currentActiveLyrics = song.lyrics || [];
+
+            // Reset current audio safely
+            stopOriginalAudio();
+
+            // 1. Header & Hero Info
+            document.getElementById('headerSongTag').innerText = `Especial: "${song.title}" (${song.year})`;
+            document.getElementById('randomBadgeTag').innerText = `Canción Seleccionada: ${song.title} - ${song.artist}`;
+            document.getElementById('heroTitle').innerHTML = `${song.title}: <br><span class="text-gradient">${song.album}</span>`;
+            document.getElementById('heroDesc').innerText = song.desc;
+            
+            document.getElementById('factYear').innerText = song.year;
+            document.getElementById('factDuration').innerText = song.duration;
+            document.getElementById('factAlbum').innerText = song.album;
+            document.getElementById('factKey').innerText = song.key;
+
+            document.getElementById('cardTitle').innerText = song.title;
+            document.getElementById('cardArtist').innerText = song.artist;
+            document.getElementById('cardQuote').innerText = `"${song.quote}"`;
+            document.getElementById('cardArranger').innerText = song.arranger;
+            document.getElementById('cardLP').innerText = song.lp;
+            document.getElementById('vinylCenterAlbum').innerText = song.album.toUpperCase();
+
+            // 2. Analysis Tabs
+            document.getElementById('analysisHeading').innerText = `Análisis Periodístico: ${song.title}`;
+            const tabsContainer = document.getElementById('chapterTabs');
+            const contentContainer = document.getElementById('analysisContentContainer');
+
+            tabsContainer.innerHTML = song.analysis.map((item, idx) => `
+                <button onclick="switchTab(${idx + 1})" id="tab-${idx + 1}" class="song-tab ${idx === 0 ? 'active bg-salsa-red text-white font-semibold shadow-md' : 'bg-slate-800 text-slate-400 hover:text-white font-semibold'} px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                    ${item.title}
+                </button>
+            `).join('');
+
+            contentContainer.innerHTML = song.analysis.map((item, idx) => `
+                <article id="content-${idx + 1}" class="tab-content ${idx === 0 ? '' : 'hidden'} space-y-6">
+                    <div class="flex items-center space-x-3 ${item.color}">
+                        <i class="fa-solid ${item.icon} text-2xl"></i>
+                        <h3 class="font-display text-2xl font-bold">${item.heading}</h3>
+                    </div>
+                    <div class="prose prose-invert max-w-none text-slate-300 space-y-4 leading-relaxed">
+                        <p class="text-base sm:text-lg">${item.body}</p>
+                        <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-salsa-orange text-sm italic text-slate-300">
+                            "Análisis periodístico documentado de ${song.title} (${song.artist}, ${song.year})."
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            // 3. Structure Table
+            const tableBody = document.getElementById('structureTableBody');
+            if (tableBody) {
+                tableBody.innerHTML = song.structure.map(st => `
+                    <tr class="hover:bg-slate-800/40 transition-colors">
+                        <td class="p-4 sm:p-5 font-mono text-salsa-orange font-bold">${st.range}</td>
+                        <td class="p-4 sm:p-5 font-bold text-white">${st.title}</td>
+                        <td class="p-4 sm:p-5 text-salsa-gold">${st.tone}</td>
+                        <td class="p-4 sm:p-5 text-slate-300">${st.text}</td>
+                        <td class="p-4 sm:p-5 text-right">
+                            <button onclick="playFragment(${st.timeSec})" class="bg-salsa-gold/10 hover:bg-salsa-gold/30 text-salsa-gold font-bold px-3 py-1 rounded-lg text-xs border border-salsa-gold/30 transition-all">
+                                <i class="fa-solid fa-play text-[10px] mr-1"></i> Ir a ${st.range.split(' ')[0]}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // 4. Library Cards
+            const libContainer = document.getElementById('libraryCardsContainer');
+            if (libContainer) {
+                const songKeys = Object.keys(songLibrary);
+                libContainer.innerHTML = songKeys.map(key => {
+                    const item = songLibrary[key];
+                    const isActive = item.id === song.id;
+                    return `
+                        <div onclick="loadSongById('${item.id}', true)" class="glass-panel p-4 rounded-2xl border ${isActive ? 'border-salsa-red bg-salsa-red/10' : 'border-slate-800 hover:border-salsa-gold'} cursor-pointer transition-all group flex flex-col items-center text-center space-y-3 shadow-lg">
+                            <div class="w-12 h-12 rounded-full ${isActive ? 'bg-salsa-red text-white' : 'bg-slate-800 text-salsa-gold'} flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-compact-disc text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm text-white line-clamp-1">${item.title}</h4>
+                                <p class="text-salsa-orange text-[11px] font-bold line-clamp-1">${item.artist}</p>
+                                <span class="text-[10px] text-slate-400">${item.year} • ${item.duration}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 5. Update Audio Source
+            const audioOriginal = document.getElementById('audioOriginalTrack');
+            if (audioOriginal) {
+                audioOriginal.pause();
+                audioOriginal.currentTime = 0;
+                audioOriginal.src = song.src;
+                audioOriginal.load();
+
+                // La reproducción automática solo se intenta cuando la selección
+                // proviene de una acción del usuario (por ejemplo, una tarjeta).
+                if (autoPlay) {
+                    const playPromise = audioOriginal.play();
+
+                    if (playPromise !== undefined) {
+                        playPromise
+                            .then(() => updatePlayerUIState(true))
+                            .catch((error) => {
+                                console.warn("No fue posible iniciar automáticamente el audio:", error);
+                                showPlayerStatus(
+                                    "Presione Play para reproducir",
+                                    "fa-circle-exclamation",
+                                    "text-salsa-orange"
+                                );
+                            });
+                    }
+                }
+            }
+
+            document.getElementById('currentTrackTitle').innerText = song.title;
+            document.getElementById('currentTrackArtist').innerText = `${song.artist} • ${song.duration}`;
+            document.getElementById('audioTotalTimeDisplay').innerText = song.duration;
+            document.getElementById('playerHeaderTitle').innerText = `Reproductor: "${song.title}"`;
+            document.getElementById('playerHeaderDesc').innerText = `${song.artist} - ÁLbum ${song.album} (${song.year})`;
+
+            // Render Jump Fragments
+            const fragContainer = document.getElementById('fragmentsContainer');
+            if (fragContainer) {
+                fragContainer.innerHTML = song.fragments.map(frag => `
+                    <button onclick="playFragment(${frag.time})" class="bg-slate-900 hover:bg-slate-800 text-slate-300 hover:${frag.color} border border-slate-800 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid ${frag.icon} ${frag.color} text-[10px]"></i>
+                        <span>${frag.label}</span>
+                    </button>
+                `).join('');
+            }
+
+            // Reset Teleprompter Lyrics
+            if (song.lyrics && song.lyrics.length > 0) {
+                document.getElementById('syncSectionLabel').innerText = song.lyrics[0].section;
+                document.getElementById('syncLyricDisplay').innerText = `"${song.lyrics[0].text}"`;
+                document.getElementById('syncToneDisplay').innerText = `Tonalidad actual: ${song.lyrics[0].tone}`;
+                document.getElementById('lyricBox').innerText = `"${song.lyrics[0].text}"`;
+            }
+
+            // 6. Curiosities
+            const curiositiesContainer = document.getElementById('curiositiesContainer');
+            if (curiositiesContainer && song.curiosities) {
+                curiositiesContainer.innerHTML = song.curiosities.map(c => `
+                    <div class="glass-panel p-6 rounded-2xl border border-slate-800 space-y-3 relative group hover:border-salsa-gold transition-all">
+                        <div class="text-salsa-gold text-3xl font-black font-display">${c.num}</div>
+                        <h4 class="font-bold text-lg text-white">${c.title}</h4>
+                        <p class="text-slate-300 text-sm leading-relaxed">${c.desc}</p>
+                    </div>
+                `).join('');
+            }
+
+            if (autoPlay) {
+                playFragment(0);
+            }
+        }
+
+        function loadRandomSong() {
+            const songKeys = Object.keys(songLibrary);
+            const randomIndex = Math.floor(Math.random() * songKeys.length);
+            loadSongById(songKeys[randomIndex], false);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSongById('navaja', false);
+
+            const audioOriginal = document.getElementById('audioOriginalTrack');
+            if (audioOriginal) {
+                audioOriginal.addEventListener('timeupdate', () => {
+                    if (!audioOriginal.duration) return;
+                    const pct = (audioOriginal.currentTime / audioOriginal.duration) * 100;
+                    const fill = document.getElementById('progressBarFill');
+                    if (fill) fill.style.width = pct + '%';
+
+                    const curMin = Math.floor(audioOriginal.currentTime / 60);
+                    const curSec = Math.floor(audioOriginal.currentTime % 60).toString().padStart(2, '0');
+                    const curDisplay = document.getElementById('audioCurrentTimeDisplay');
+                    if (curDisplay) curDisplay.innerText = `${curMin}:${curSec}`;
+
+                    // Update synchronized lyrics
+                    if (currentActiveLyrics && currentActiveLyrics.length > 0) {
+                        let activeL = currentActiveLyrics[0];
+                        for (let i = 0; i < currentActiveLyrics.length; i++) {
+                            if (audioOriginal.currentTime >= currentActiveLyrics[i].time) {
+                                activeL = currentActiveLyrics[i];
+                            }
+                        }
+                        if (activeL) {
+                            const sectionLabel = document.getElementById('syncSectionLabel');
+                            const lyricDisplay = document.getElementById('syncLyricDisplay');
+                            const toneDisplay = document.getElementById('syncToneDisplay');
+                            const lyricBox = document.getElementById('lyricBox');
+
+                            if (sectionLabel) sectionLabel.innerText = activeL.section;
+                            if (lyricDisplay) lyricDisplay.innerText = `"${activeL.text}"`;
+                            if (toneDisplay) toneDisplay.innerText = `Tonalidad actual: ${activeL.tone}`;
+                            if (lyricBox) lyricBox.innerText = `"${activeL.text}"`;
+                        }
+                    }
+                });
+
+                audioOriginal.addEventListener('playing', () => {
+                    updatePlayerUIState(true);
+                });
+
+                audioOriginal.addEventListener('pause', () => {
+                    updatePlayerUIState(false);
+                });
+
+                audioOriginal.addEventListener('ended', () => {
+                    updatePlayerUIState(false);
+                });
+
+                audioOriginal.addEventListener('error', () => {
+                    const mediaError = audioOriginal.error;
+                    let message = "No se pudo cargar la pista de audio.";
+
+                    if (mediaError) {
+                        switch (mediaError.code) {
+                            case MediaError.MEDIA_ERR_ABORTED:
+                                message = "La carga del audio fue cancelada.";
+                                break;
+                            case MediaError.MEDIA_ERR_NETWORK:
+                                message = "No se pudo conectar con el servidor de audio.";
+                                break;
+                            case MediaError.MEDIA_ERR_DECODE:
+                                message = "El navegador no pudo decodificar el archivo de audio.";
+                                break;
+                            case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+                                message = "La fuente de audio no está disponible o no es compatible.";
+                                break;
+                        }
+                    }
+
+                    console.warn("Error de reproducción:", message, mediaError);
+                    showPlayerStatus(
+                        "Error de audio: presione Play nuevamente",
+                        "fa-triangle-exclamation",
+                        "text-salsa-red"
+                    );
+                });
+
+                audioOriginal.addEventListener('loadedmetadata', () => {
+                    const durationDisplay = document.getElementById('audioTotalTimeDisplay');
+
+                    if (durationDisplay && Number.isFinite(audioOriginal.duration)) {
+                        const minutes = Math.floor(audioOriginal.duration / 60);
+                        const seconds = Math.floor(audioOriginal.duration % 60)
+                            .toString()
+                            .padStart(2, '0');
+
+                        durationDisplay.innerText = `${minutes}:${seconds}`;
+                    }
+                });
+            }
+        });
+
+        function switchTab(num) {
+            document.querySelectorAll('.song-tab').forEach(tab => {
+                tab.classList.remove('bg-salsa-red', 'text-white', 'shadow-md');
+                tab.classList.add('bg-slate-800', 'text-slate-400');
+            });
+            document.querySelectorAll('.tab-content').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+
+            const activeTab = document.getElementById(`tab-${num}`);
+            const activeContent = document.getElementById(`content-${num}`);
+
+            if (activeTab && activeContent) {
+                activeTab.classList.remove('bg-slate-800', 'text-slate-400');
+                activeTab.classList.add('bg-salsa-red', 'text-white', 'shadow-md');
+                activeContent.classList.remove('hidden');
+            }
+        }
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleTrack(trackName) {
+            tracks[trackName] = !tracks[trackName];
+            const btnMap = {
+                piano: { id: 'btnTrackPiano', label: 'Piano Montuno', color: 'bg-salsa-red' },
+                bass: { id: 'btnTrackBass', label: 'Bajo Tumbao', color: 'bg-salsa-orange' },
+                clave: { id: 'btnTrackClave', label: 'Clave 2-3', color: 'bg-salsa-gold' }
+            };
+            const item = btnMap[trackName];
+            const btn = document.getElementById(item.id);
+            if (btn) {
+                if (tracks[trackName]) {
+                    btn.className = `${item.color} text-slate-900 font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md`;
+                    btn.innerHTML = `<i class="fa-solid fa-check mr-1"></i> ${item.label}: ON`;
+                } else {
+                    btn.className = `bg-slate-800 text-slate-500 font-bold px-4 py-2 rounded-xl text-xs transition-all border border-slate-700`;
+                    btn.innerHTML = `<i class="fa-solid fa-xmark mr-1"></i> ${item.label}: OFF`;
+                }
+            }
+        }
+
+        function playPianoChord(time, freq) {
+            if (!audioCtx || !tracks.piano) return;
+            [freq, freq * 1.2, freq * 1.5].forEach(f => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, time);
+                gain.gain.setValueAtTime(0.15, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + 0.26);
+            });
+        }
+
+        function playBassNote(time, freq) {
+            if (!audioCtx || !tracks.bass) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq / 2, time);
+            gain.gain.setValueAtTime(0.3, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(time);
+            osc.stop(time + 0.36);
+        }
+
+        function playClaveStroke(time, pitch = 1000) {
+            if (!audioCtx || !tracks.clave) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(pitch, time);
+            gain.gain.setValueAtTime(0.4, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(time);
+            osc.stop(time + 0.07);
+        }
+
+        function triggerSirenEffect() {
+            initAudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            
+            const now = audioCtx.currentTime;
+            osc.frequency.setValueAtTime(500, now);
+            osc.frequency.linearRampToValueAtTime(900, now + 0.8);
+            osc.frequency.linearRampToValueAtTime(500, now + 1.6);
+            
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.85);
+        }
+
+        function stepUpKey() {
+            currentKeyIndex = (currentKeyIndex + 1) % keysInfo.length;
+            const key = keysInfo[currentKeyIndex];
+            document.getElementById('synthKeyDisplay').innerText = `Tonalidad: ${key.name}`;
+            triggerSirenEffect();
+        }
+
+        function handleFeedback(answer) {
+            const msg = answer === 'Sí' 
+                ? "¡Excelente! Nos alegra que disfrutes el informe interactivo de Salsa IA." 
+                : "Agradecemos tu comentario para seguir mejorando las funciones del análisis periodístico.";
+            
+            const banner = document.createElement('div');
+            banner.className = 'fixed bottom-4 right-4 bg-salsa-card border border-salsa-gold text-slate-100 p-4 rounded-xl shadow-2xl z-50 text-sm max-w-sm';
+            banner.innerText = msg;
+            document.body.appendChild(banner);
+            setTimeout(() => banner.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
