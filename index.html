@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salsa IA - La Enciclopedia del Ritmo</title>
+    <style>
+        :root {
+            --primary-color: #d9381e;
+            --secondary-color: #f39c12;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --accent: #ff5722;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #800900, var(--primary-color));
+            padding: 1.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            letter-spacing: 1px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        /* Sidebar Nav */
+        aside {
+            width: 280px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            height: fit-content;
+        }
+
+        aside h2 {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #333;
+            color: var(--text-color);
+            padding: 0.8rem 1rem;
+            border-radius: 5px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+
+        /* Main Content Area */
+        main {
+            flex: 1;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        /* Articles Styling */
+        .article-title {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .meta-box {
+            background-color: #2a2a2a;
+            border-left: 4px solid var(--accent);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 5px 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .meta-box p {
+            margin-bottom: 0.3rem;
+        }
+
+        .article-body h2 {
+            color: var(--primary-color);
+            margin: 1.5rem 0 0.8rem 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 0.3rem;
+        }
+
+        .article-body p {
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+
+        .article-body ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .article-body li {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        /* Generator Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        select, input, textarea {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 0.7rem;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.9rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: #b02712;
+        }
+
+        /* Interactive Quiz / Audio Player Mock */
+        .player-card {
+            background: #252525;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .disc-icon {
+            width: 60px;
+            height: 60px;
+            background: #111;
+            border: 4px solid var(--secondary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spin 4s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            background-color: #0a0a0a;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            aside {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>Salsa IA</h1>
+            <p>Periodismo, Historia y Análisis del Caribe Urbano</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside>
+            <h2>Explorar</h2>
+            <button class="nav-btn active" onclick="switchTab('articulo-destacado')">📰 Artículo Destacado</button>
+            <button class="nav-btn" onclick="switchTab('generador')">✍️ Solicitud de Reportaje</button>
+            <button class="nav-btn" onclick="switchTab('archivo')">📚 Archivo Histórico</button>
+            <button class="nav-btn" onclick="switchTab('reproductor')">🎶 Clásicos en Clave</button>
+        </aside>
+
+        <main>
+            <!-- SECCIÓN 1: ARTÍCULO DESTACADO -->
+            <section id="articulo-destacado" class="section-content active">
+                <h1 class="article-title">La metamorfosis del timbal: Cómo Ray Barretto y Las Estrellas de Fania redefinieron el sonido del Caribe urbano</h1>
+                
+                <div class="meta-box">
+                    <p><strong>Meta descripción:</strong> Descubre cómo Ray Barretto y Fania All-Stars revolucionaron la salsa y el Caribe urbano.</p>
+                    <p><strong>Palabras clave:</strong> Ray Barretto, Fania All-Stars, salsa dura, jazz latino, timbal, Nueva York.</p>
+                    <p><strong>URL:</strong> <code>/historia-salsa-ray-barretto-fania-all-stars-evolucion</code></p>
+                </div>
+
+                <div class="article-body">
+                    <h2>Introducción</h2>
+                    <p>En el cruce de caminos donde el jazz neoyorquino abraza el pulso atávico de la percusión afrocaribeña, la música tropical experimentó una metamorfosis irreversible durante la segunda mitad del siglo XX. En el centro de esta tormenta sonora, el verdadero motor cardíaco latía desde los cueros y los metales de la percusión.</p>
+
+                    <h2>Los orígenes: Del bebop a la descarga</h2>
+                    <p>Raymond Barretto, nacido en Brooklyn en 1929 de padres puertorriqueños, fue moldeado por las emisiones radiofónicas de jazz y el choque cultural de la metrópoli estadounidense. Tras escuchar a Chano Pozo tocar con Dizzy Gillespie, comprendió que la tumba afrocubana podía dialogar en igualdad de condiciones con la armonía sofisticada del jazz norteamericano.</p>
+
+                    <h2>La era Fania y el sonido "Dura"</h2>
+                    <p>A finales de los sesenta, Ray Barretto se incorporó a Fania Records con el álbum <em>Acid</em> (1967). Para 1971, en el club Cheetah, junto a Orestes Vilató en el timbal y Roberto Roena en el bongó, formó una sección rítmica temible caracterizada por una precisión metronómica y una fuerza telúrica.</p>
+
+                    <h2>Datos destacados</h2>
+                    <ul>
+                        <li><strong>1929:</strong> Nace Ray Barretto en Brooklyn, Nueva York.</li>
+                        <li><strong>1962:</strong> Publica "El Watusi", éxito instrumental en las listas Billboard.</li>
+                        <li><strong>1973:</strong> Presentación histórica en el Yankee Stadium y lanzamiento de <em>Indestructible</em>.</li>
+                        <li><strong>2006:</strong> Fallece dejando un legado indiscutible en la salsa y el jazz latino.</li>
+                    </ul>
+
+                    <h2>Curiosidades</h2>
+                    <p><strong>El Manos Duras:</strong> Su apodo proviene de la fuerza física impresionante con la que percutía los cueros de la conga sin protecciones, así como de su emblemático álbum de 1972, <em>Hard Hands</em>.</p>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: GENERADOR DE REPORTAJES -->
+            <section id="generador" class="section-content">
+                <h2 style="color: var(--secondary-color); margin-bottom: 1rem;">Solicitar Nuevo Reportaje Periodístico</h2>
+                <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Configura los parámetros para que Salsa IA redacte un artículo detallado según tus necesidades.</p>
+                
+                <form id="art-form" onsubmit="generarArticulo(event)">
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label>Tema / Tema Central</label>
+                            <input type="text" id="tema" placeholder="Ej: La historia de la Orquesta Lebrón" required>
+                        </div>
+                        <div class="control-group">
+                            <label>Enfoque Geográfico</label>
+                            <select id="region">
+                                <option value="Nueva York">Nueva York</option>
+                                <option value="Puerto Rico">Puerto Rico</option>
+                                <option value="Colombia (Cali/Medellín)">Colombia (Cali/Medellín)</option>
+                                <option value="Cuba">Cuba</option>
+                                <option value="Venezuela">Venezuela</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>Público Objetivo</label>
+                            <select id="audiencia">
+                                <option value="Aficionados y Melómanos">Aficionados y Melómanos</option>
+                                <option value="Coleccionistas">Coleccionistas</option>
+                                <option value="Investigadores">Investigadores</option>
+                                <option value="Bailadores">Bailadores</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Redactar Artículo</button>
+                </form>
+
+                <div id="output-art" style="margin-top: 2rem; display: none;" class="article-body">
+                    <hr style="border-color: #333; margin-bottom: 1.5rem;">
+                    <div id="resultado-texto"></div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: ARCHIVO HISTÓRICO -->
+            <section id="archivo" class="section-content">
+                <h2 style="color: var(--secondary-color); margin-bottom: 1rem;">Archivo Histórico de la Salsa</h2>
+                <p style="margin-bottom: 1rem;">Selecciona una época para revisar los hitos fundamentales del género:</p>
+                
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                    <button class="nav-btn" onclick="mostrarEpoca('50s')">Década 1950</button>
+                    <button class="nav-btn" onclick="mostrarEpoca('70s')">Década 1970</button>
+                    <button class="nav-btn" onclick="mostrarEpoca('80s')">Década 1980</button>
+                </div>
+
+                <div id="info-epoca" class="meta-box">
+                    <p>Selecciona una década arriba para cargar el expediente histórico.</p>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 4: REPRODUCTOR / RECOMENDADOR -->
+            <section id="reproductor" class="section-content">
+                <h2 style="color: var(--secondary-color); margin-bottom: 1rem;">Joyas Recomendadas del Caribe Urbano</h2>
+                <div class="player-card">
+                    <div class="disc-icon">🎵</div>
+                    <div>
+                        <h3 style="color: var(--secondary-color);">Indestructible</h3>
+                        <p><strong>Artista:</strong> Ray Barretto</p>
+                        <p><strong>Álbum:</strong> Indestructible (1973)</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Sello: Fania Records | Subgénero: Salsa Dura</p>
+                    </div>
+                </div>
+                <div class="player-card">
+                    <div class="disc-icon" style="animation-duration: 6s;">🎵</div>
+                    <div>
+                        <h3 style="color: var(--secondary-color);">Periodico de Ayer</h3>
+                        <p><strong>Artista:</strong> Héctor Lavoe</p>
+                        <p><strong>Álbum:</strong> De Ti Depende (1976)</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Arreglo: Willie Colón | Sello: Fania Records</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Salsa IA - Periodismo e Investigación Musical. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function generarArticulo(e) {
+            e.preventDefault();
+            const tema = document.getElementById('tema').value;
+            const region = document.getElementById('region').value;
+            const audiencia = document.getElementById('audiencia').value;
+
+            const output = document.getElementById('output-art');
+            const contenedor = document.getElementById('resultado-texto');
+
+            output.style.display = 'block';
+            contenedor.innerHTML = `
+                <h1 class="article-title">Análisis Histórico: ${tema}</h1>
+                <div class="meta-box">
+                    <p><strong>Región:</strong> ${region} | <strong>Enfoque:</strong> ${audiencia}</p>
+                    <p><strong>Estado:</strong> Borrador periodístico generado por Salsa IA</p>
+                </div>
+                <h2>Introducción</h2>
+                <p>El impacto de <strong>${tema}</strong> representa un capítulo fundamental en la narrativa de la música latina. En el contexto de ${region}, esta manifestación sonora consolidó identidades comunitarias y transformó las dinámicas del espectro bailable y melómano.</p>
+                <h2>Desarrollo y Repercusión</h2>
+                <p>A lo largo de los años, la contribución de los arreglistas e intérpretes ligados a este movimiento permitió que la salsa evolucionara desde los ritmos tradicionales del Caribe hacia una expresión urbana sofisticada y de proyección internacional.</p>
+                <p><em>¿Está satisfecho con este documento? (Sí/No)</em></p>
+            `;
+        }
+
+        function mostrarEpoca(epoca) {
+            const box = document.getElementById('info-epoca');
+            if (epoca === '50s') {
+                box.innerHTML = `
+                    <h3>Década de 1950: La Era del Mambo y el Palladium</h3>
+                    <p>Dominada por las orquestas de Tito Puente, Tito Rodríguez y Machito en Nueva York. Paralelamente, Cuba vivía la era dorada del son, el chachachá y los grandes conjuntos.</p>
+                `;
+            } else if (epoca === '70s') {
+                box.innerHTML = `
+                    <h3>Década de 1970: La Explosión de Fania y la Salsa Dura</h3>
+                    <p>El auge del sello Fania Records, los conciertos masivos en el Cheetah y el Yankee Stadium, y la consolidación de la salsa como voz de identidad latinoamericana en la urbe neoyorquina.</p>
+                `;
+            } else if (epoca === '80s') {
+                box.innerHTML = `
+                    <h3>Década de 1980: La Transition a la Salsa Romántica</h3>
+                    <p>Surgimiento de la salsa erótica y romántica con figuras como Eddie Santiago, Frankie Ruiz y Lalo Rodríguez, conviviendo con el fortalecimiento del sonido de las orquestas colombianas.</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
