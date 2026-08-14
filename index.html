@@ -240,7 +240,44 @@
             </div>
         </section>
 
-        <section id="biblioteca" class="space-y-8 pt-8">
+        
+<!-- BIBLIOTECA MUSICAL V2 -->
+<div id="musicLibraryV2" class="mt-6 p-5 rounded-2xl bg-white/80 dark:bg-gray-900/80 shadow-lg border border-gray-200 dark:border-gray-700">
+  <div class="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+    <div>
+      <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+        <i class="fas fa-music mr-2 text-salsa-orange"></i>Biblioteca musical
+      </h3>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Busca por canción, artista o género.</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input id="musicSearchV2" type="search" placeholder="Buscar canción, artista o género..."
+        class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+      <select id="genreFilterV2" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+        <option value="">Todos los géneros</option>
+      </select>
+      <select id="artistFilterV2" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+        <option value="">Todos los artistas</option>
+      </select>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-2 mt-4">
+    <button id="shuffleV2" type="button" class="px-4 py-2 rounded-xl bg-gray-900 text-white">
+      <i class="fas fa-shuffle mr-2"></i>Aleatorio
+    </button>
+    <button id="clearFiltersV2" type="button" class="px-4 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white">
+      Limpiar filtros
+    </button>
+    <span id="songCountV2" class="text-sm text-gray-500 dark:text-gray-400 ml-auto"></span>
+  </div>
+  <div id="songGridV2" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mt-5"></div>
+  <div id="emptyLibraryV2" class="hidden text-center py-10 text-gray-500">
+    <i class="fas fa-music text-3xl mb-3"></i>
+    <p>No encontramos canciones con esos filtros.</p>
+  </div>
+</div>
+
+<section id="biblioteca" class="space-y-8 pt-8">
             <div class="text-center max-w-3xl mx-auto space-y-2">
                 <span class="text-salsa-accent font-bold text-sm tracking-widest uppercase">Colección Selecta</span>
                 <h2 class="font-display text-3xl sm:text-4xl font-extrabold">Biblioteca de Clásicos</h2>
@@ -1085,6 +1122,114 @@
             document.body.appendChild(banner);
             setTimeout(() => banner.remove(), 4000);
         }
-    </script>
+    
+
+/* ============================================================
+   BIBLIOTECA MUSICAL V2
+   ============================================================ */
+(function initMusicLibraryV2() {
+    const grid = document.getElementById("songGridV2");
+    const search = document.getElementById("musicSearchV2");
+    const genre = document.getElementById("genreFilterV2");
+    const artist = document.getElementById("artistFilterV2");
+    const count = document.getElementById("songCountV2");
+    const empty = document.getElementById("emptyLibraryV2");
+    const shuffle = document.getElementById("shuffleV2");
+    const clear = document.getElementById("clearFiltersV2");
+
+    if (!grid || !search || !genre || !artist) return;
+
+    let currentList = [...normalizedSongLibrary];
+
+    const uniqueSorted = values => [...new Set(values.filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "es", {sensitivity: "base"}));
+
+    function populateFilters() {
+        genre.innerHTML = '<option value="">Todos los géneros</option>';
+        artist.innerHTML = '<option value="">Todos los artistas</option>';
+
+        uniqueSorted(normalizedSongLibrary.map(s => s.genre)).forEach(value => {
+            const o = document.createElement("option");
+            o.value = value; o.textContent = value; genre.appendChild(o);
+        });
+
+        uniqueSorted(normalizedSongLibrary.map(s => s.artist)).forEach(value => {
+            const o = document.createElement("option");
+            o.value = value; o.textContent = value; artist.appendChild(o);
+        });
+    }
+
+    function escapeHtml(value) {
+        return String(value).replaceAll("&","&amp;").replaceAll("<","&lt;")
+            .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function playSong(song) {
+        const audio = document.getElementById("audioOriginalTrack");
+        if (!audio || !song.src) return;
+
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = song.src;
+        audio.load();
+
+        audio.play().then(() => {
+            if (typeof updatePlayerUIState === "function") updatePlayerUIState(true);
+        }).catch(error => {
+            console.warn("Pulsa Play para iniciar la canción:", error);
+        });
+    }
+
+    function render() {
+        const q = search.value.trim().toLocaleLowerCase("es");
+        currentList = normalizedSongLibrary.filter(song => {
+            const text = `${song.title} ${song.artist} ${song.genre}`.toLocaleLowerCase("es");
+            return (!q || text.includes(q))
+                && (!genre.value || song.genre === genre.value)
+                && (!artist.value || song.artist === artist.value);
+        });
+
+        grid.innerHTML = "";
+        currentList.forEach(song => {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "text-left p-4 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-orange-400";
+            card.innerHTML = `
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                  <i class="fas fa-music text-orange-600 dark:text-orange-400"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-gray-900 dark:text-white truncate">${escapeHtml(song.title)}</div>
+                  <div class="text-sm text-gray-600 dark:text-gray-300 truncate">${escapeHtml(song.artist)}</div>
+                  <div class="text-xs text-gray-400 mt-1">${escapeHtml(song.genre)}</div>
+                </div>
+                <i class="fas fa-play text-gray-400 mt-2"></i>
+              </div>`;
+            card.addEventListener("click", () => playSong(song));
+            grid.appendChild(card);
+        });
+
+        count.textContent = `${currentList.length} canción${currentList.length === 1 ? "" : "es"}`;
+        empty.classList.toggle("hidden", currentList.length !== 0);
+    }
+
+    search.addEventListener("input", render);
+    genre.addEventListener("change", render);
+    artist.addEventListener("change", render);
+
+    clear.addEventListener("click", () => {
+        search.value = ""; genre.value = ""; artist.value = ""; render();
+    });
+
+    shuffle.addEventListener("click", () => {
+        if (currentList.length) playSong(currentList[Math.floor(Math.random() * currentList.length)]);
+    });
+
+    populateFilters();
+    render();
+})();
+
+</script>
 </body>
 </html>
